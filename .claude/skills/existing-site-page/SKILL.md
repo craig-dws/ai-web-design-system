@@ -1,6 +1,6 @@
 ---
 name: existing-site-page
-description: Add a page to an existing client website that is already built, matching what the site already does. Use when the job is a new page on a live Elementor or Breakdance site rather than a new build from a design. Covers cloning the site to a disposable local environment, taking an inventory of the site's own patterns, building by patterning an existing page, and transferring only the finished page back. Works with or without a design file.
+description: Add a page to an existing client website that is already built, matching what the site already does. Use when the job is a new page on a live Elementor, Breakdance or WordPress block theme (Gutenberg, full site editing) site rather than a new build from a design. Covers cloning the site to a disposable local environment, taking an inventory of the site's own patterns, building by patterning an existing page, and transferring only the finished page back. Works with or without a design file.
 ---
 
 # Add a page to an existing site
@@ -9,9 +9,25 @@ A different job from a new build. There is no design system to establish and no
 tokens to sync: **the site already has them, and the new page must match.** The
 measure of success is that a visitor cannot tell which page was added later.
 
-This applies to **Elementor** and to **Breakdance 2.x** (no native MCP). On
-Breakdance 3.0 with the native first-party MCP, use the normal build path
-instead; this skill is for the reverse-engineering path.
+This applies to three kinds of existing site:
+
+- **Elementor.** See `elementor-limits`.
+- **Breakdance 2.x** (no native MCP). See `breakdance-limits`. On Breakdance 3.0
+  with the native first-party MCP, use the normal build path instead; this skill
+  is for the reverse-engineering path.
+- **A WordPress block theme** (Gutenberg, full site editing). See
+  `gutenberg-limits`.
+
+**Identify which one before anything else**, from the rendered source of any page.
+`elementor-` classes mean Elementor. `breakdance` or `bde-` classes mean
+Breakdance. `wp-block-` classes with `wp-block-template-part` wrappers mean a
+block theme. The three have different write paths and different risks, and the
+wrong assumption wastes the whole inventory.
+
+**The block theme case is materially safer than the other two** and the steps
+below say where it diverges. Layout is readable block markup, and WordPress core's
+own REST API is a first-party, permission-gated write path. There is no
+reverse-engineered blob and no third-party write vendor is required.
 
 ## The design source, when there is no design
 
@@ -55,24 +71,49 @@ bespoke section to fill the gap.
   `define('WP_ENVIRONMENT_TYPE','local');` in `wp-config.php`. LocalWP is not
   HTTPS by default, so that line is usually required. **Restart the site** after
   editing wp-config so PHP reloads it.
-- Bind the layout-write capability for this project only. On this path that is
-  typically Novamira Pro. The capability is bound in the project; skills and
-  agents call the capability, never the vendor tool by name.
-- **Verify with one read-only call before any write.**
+- Bind the layout-write capability for this project only. The capability is bound
+  in the project; skills and agents call the capability, never the vendor tool by
+  name.
+  - **On Elementor or Breakdance 2.x**, that capability is served by a
+    third-party plugin with broad privileges, under the guardrails in docs/18.
+  - **On a block theme**, it is WordPress core's own REST API, authenticated
+    with an Application Password. **Do not install a third-party write plugin on
+    a block theme site.** It adds full PHP execution reach for no capability the
+    core API does not already provide.
+- **Verify with one read-only call before any write.** On a block theme, read one
+  page with `?context=edit` and confirm you get `content.raw` back, not just
+  `content.rendered`. Rendered output has the block comments stripped and is not
+  enough to learn a block's attributes.
 
 ### 3. Take the inventory (read-only)
 
 Record, in the project, before building:
 
-- The **builder and version**, and whether the Pro tier is active.
+- The **builder and version**, and whether the Pro tier is active. On a block
+  theme, the WordPress version, the theme and child theme versions, and every
+  block-providing plugin version.
 - The **structure generation** in use (for Elementor, section-and-column versus
   container; for Breakdance, how Sections, Divs and Columns are actually used on
-  this site).
-- The **reusable units**: saved Templates, Global Widgets, Global Blocks.
-- The **token layer**: the Elementor Kit's global colours and fonts, or the
-  Breakdance Global Settings. Read them; do not change them.
+  this site; for a block theme, which core layout blocks carry the structure, and
+  which blocks are theme, plugin or ACF rather than core).
+- The **reusable units**: saved Templates, Global Widgets, Global Blocks, or on a
+  block theme the synced patterns and template parts.
+- The **token layer**: the Elementor Kit's global colours and fonts, the
+  Breakdance Global Settings, or on a block theme the `theme.json` preset slugs
+  and values. Read them; do not change them.
+- **On a block theme, the attribute schema of every ACF block the new page
+  needs**, read from an existing instance. ACF field data is JSON inside the
+  block comment and is rendered by a PHP template, so it cannot be inferred from
+  the rendered HTML. This step is not optional and is the most common thing
+  missed.
 - **One or two representative pages** of the type being added, read structurally,
   as the pattern to follow.
+
+A block theme's token layer can be read from the rendered CSS of any public page,
+as `--wp--preset--color--*`, `--wp--preset--font-size--*` and
+`--wp--preset--spacing--*` custom properties, without login access. That makes a
+first-pass inventory cheap enough to do before the clone exists. The block
+attribute schemas still need authenticated access.
 
 ### 4. Build on the clone by patterning an existing page
 
@@ -92,6 +133,14 @@ Record, in the project, before building:
 - **Elementor:** save the page as a Template, export it as JSON, import that JSON
   on the target, apply it, then regenerate CSS. First-party and no raw write. This
   is the clean path.
+- **Block theme:** block markup is portable plain text, so read `content.raw`
+  from the source and write it to the target. No export format, no import
+  routine, and none of the version-skew import failures that break Elementor
+  template JSON. This is the cleanest transfer of the three. The two things that
+  do not travel are **media**, referenced by attachment ID and URL, which must be
+  confirmed to resolve on the target, and **any theme, plugin or ACF block the
+  page depends on**, which must be active on the target at a compatible version
+  or the block will fail validation.
 - **Breakdance 2.x:** there is no equally clean single-page export. Move it via
   Breakdance's own template or Global Block export where that fits, or by copying
   the one new page's `_breakdance_data` postmeta across. Because the page is
@@ -107,6 +156,13 @@ Record, in the project, before building:
 
 - Open the transferred page **in the builder** on the target and confirm every
   element is natively editable, with no unknown-element errors.
+- **On a block theme this check is mandatory, not a formality.** WordPress
+  validates saved block markup against what each block would generate now, and a
+  mismatch produces "This block contains unexpected or invalid content" with an
+  offer to convert the block to plain HTML. A converted block **still renders
+  correctly**, so a visual check will pass while the client has quietly lost the
+  ability to edit that block. Open the editor and confirm there are no validation
+  warnings anywhere on the page.
 - Check it renders at each breakpoint and matches its sibling pages.
 - **Promotion to the live site is a human, backed-up action.** No agent writes to
   production.
@@ -126,4 +182,7 @@ Record, in the project, before building:
 - The layout-write capability binding for this project, and one verified
   read-only call before any write.
 - Whether the client's licence covers the Pro features any existing page relies
-  on (Elementor Pro widgets, Breakdance Pro settings export).
+  on (Elementor Pro widgets, Breakdance Pro settings export, or on a block theme
+  a current commercial theme licence).
+- On a block theme, which caching plugin is active and how it purges after a REST
+  API write. A REST write does not always trigger an automatic purge.

@@ -439,6 +439,33 @@ Documentation, planner, orchestrators, strategists, analysts, code archaeologist
 - **"The team may need help with Git"**: real, and it mostly affects the developer. Claude Code's desktop app has Git integration and can explain and perform commits. The **designer should not need Git at all**; she lives in Figma and Cowork. Keep it that way.
 - **"The system should work without Novamira"**: harder now that Breakdance is chosen, but the discipline still holds. Design every skill to call *capabilities*, not Novamira tools, so the bridge (Novamira, Respira, or manual) is swappable. Note honestly that with Breakdance there is no sanctioned bridge to swap to, only another third party.
 
+## Section I: WordPress block themes (DECISION, 16 September 2026)
+
+### Are block theme sites in scope, and do they need a write vendor
+
+**Decision: yes, in scope as a third existing-site case, and no, they need no third-party write vendor.** An inherited client site running a commercial **block theme** (Gutenberg blocks with full site editing) brought this up. The system had `breakdance-limits` and `elementor-limits` and nothing for blocks, so a real job had no path through it at all. That gap is now closed by `gutenberg-limits` and by extending `existing-site-page` and its prompt to three builders rather than two.
+
+**This does not add a third build target.** New builds remain Target A (WordPress plus Breakdance) and Target B (Astro plus Payload). A block theme is an inherited condition, handled the same way Elementor is: we work within it, we do not propose it.
+
+**On Novamira and block themes: do not install it.** Novamira's value to this system is its Breakdance specialisation, which reverse-engineers `_breakdance_data`. On a block theme that specialisation does nothing, because there is no Breakdance. What remains is the free core, a generic full-privilege PHP execution surface, and that is all blast radius for no capability the site does not already offer. See Section A and docs/18 for why that surface is the thing we were trying to avoid, not a neutral cost.
+
+**The reason the answer is cleaner here than on Breakdance** is that block themes solve the exact problem that made Target A risky:
+
+| | Breakdance 2.x | Block theme |
+|---|---|---|
+| Where layout lives | `_breakdance_data` postmeta, an opaque serialised tree | `post_content`, readable block markup |
+| Who can write it | A third party, by reverse engineering | WordPress core, through its own REST API |
+| Credential model | An admin toggle granting full PHP execution | Application Passwords, capability-gated per endpoint |
+| Token layer | Breakdance Global Settings | `theme.json`, compiled to `--wp--preset--*` custom properties |
+| Single-page transfer | No clean path | Copy the block markup; it is portable plain text |
+| Validation on write | None | Core validates block markup and flags a mismatch |
+
+The templates, template parts, navigation, synced patterns and global styles are all reachable at first-party `/wp/v2/` endpoints. That is the governed path Section B identified as the strategic direction, available here without waiting for mcp-adapter coverage of a builder.
+
+**The new failure mode to watch is block validation, not a destroyed layout.** Core compares saved markup against what the block would generate now. A mismatch offers to convert the block to plain HTML, and a converted block **still renders correctly** while the client has silently lost the ability to edit it. A visual check passes. Opening the page in the editor is therefore a required verification step, not a formality.
+
+**Confidence: high on the storage model, the REST endpoints and the token layer**, all verified against a live block theme site on 16 September 2026. **Lower on any given theme's own blocks**, which are theme-specific by definition. ACF blocks in particular store their field data as JSON inside the block comment and render through a PHP template, so their schema must be read from an existing instance and can never be inferred from rendered HTML.
+
 ## Decision status (17 July 2026)
 
 **Settled. Do not reopen without new evidence:**

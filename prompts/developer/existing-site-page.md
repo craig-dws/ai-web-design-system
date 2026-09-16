@@ -3,7 +3,8 @@
 - **Who:** the developer.
 - **Tool:** Claude Code, in the client's project folder.
 - **When:** the client already has a website and wants a new page on it. Elementor,
-  or Breakdance 2.x (no native MCP).
+  Breakdance 2.x (no native MCP), or a WordPress block theme (Gutenberg, full site
+  editing).
 - **Not for:** a new build from a design. Use `06_build_page.md` for that. On
   Breakdance 3.0 with the native first-party MCP, use the normal build path.
 
@@ -13,8 +14,11 @@
    Clone the **whole site** (All-in-One WP Migration, or LocalWP's own pull), not
    just a settings export: you need the site's existing pages to pattern from, and
    the same builder version.
-2. **The layout-write capability bound for this project.** On this path that is
-   typically Novamira Pro, connected to the **clone only**.
+2. **The layout-write capability bound for this project**, connected to the
+   **clone only**. On Elementor or Breakdance 2.x that is a third-party plugin
+   under the docs/18 guardrails. **On a block theme it is WordPress core's own
+   REST API with an Application Password, and no third-party write plugin should
+   be installed at all.**
 3. On a LocalWP clone, Application Passwords need
    `define('WP_ENVIRONMENT_TYPE','local');` in `wp-config.php`, then a site restart.
 
@@ -26,8 +30,9 @@
 OBJECTIVE: Add one new page to a site that already exists, so that it matches the site's
 own patterns. Do not redesign the site and do not change its global settings.
 
-Apply the `existing-site-page` skill, plus `elementor-limits` or `breakdance-limits` for
-whichever builder this site uses.
+Apply the `existing-site-page` skill, plus `elementor-limits`, `breakdance-limits` or
+`gutenberg-limits` for whichever builder this site uses. If you are not certain which,
+check the rendered source of a page and tell me what you found before going further.
 
 WHAT I WILL GIVE YOU (ask for anything missing, do not guess):
 - The site, and which builder it uses.
@@ -46,13 +51,21 @@ DIRECTIVES:
 
 2. TAKE THE INVENTORY, read-only, and show it to me before building. This step is not
    optional and it is what stops you hand-nesting bare widgets:
-   - The builder and version, and whether the Pro tier is active.
+   - The builder and version, and whether the Pro tier is active. On a block theme:
+     the WordPress, theme, child theme and block-plugin versions.
    - Which structure generation the site uses (Elementor: section-and-column, or
-     container. Breakdance: how Sections, Divs and Columns are actually used here).
+     container. Breakdance: how Sections, Divs and Columns are actually used here.
+     Block theme: which core layout blocks carry the structure, and which blocks are
+     theme, plugin or ACF rather than core).
    - The reusable units that already exist: saved Templates, Global Widgets, Global
-     Blocks.
-   - The token layer: the Elementor Kit's global colours and fonts, or the Breakdance
-     Global Settings. Read them. Do NOT change them.
+     Blocks, or on a block theme the synced patterns and template parts.
+   - The token layer: the Elementor Kit's global colours and fonts, the Breakdance
+     Global Settings, or on a block theme the theme.json preset slugs and values.
+     Read them. Do NOT change them.
+   - ON A BLOCK THEME, the attribute schema of every ACF block this page needs, read
+     from an existing instance. ACF field data is JSON inside the block comment and is
+     rendered by a PHP template, so you CANNOT infer it from the rendered HTML. Read
+     content.raw with ?context=edit, not content.rendered.
    - The structure of the reference page, read properly, as the pattern to follow.
    Tell me plainly what vocabulary the site gives you to work with.
 
@@ -68,14 +81,23 @@ DIRECTIVES:
 5. VERIFY ON THE CLONE. Open the page in the builder and confirm every element is
    natively editable with no unknown-element errors. Check each breakpoint. Compare it
    against its sibling pages and tell me honestly where it differs.
+   ON A BLOCK THEME this is mandatory, not a formality. Confirm there is no "This block
+   contains unexpected or invalid content" warning anywhere on the page. A block that
+   has been converted to plain HTML STILL RENDERS CORRECTLY, so a visual check passes
+   while the client has quietly lost the ability to edit it.
 
 6. PREPARE THE TRANSFER, then STOP for my approval. Do not touch the target site yourself.
    - Elementor: save as a Template and export the JSON. Tell me the import steps, and flag
      any images that will not resolve on the target and any Pro-only widgets used.
    - Breakdance: prepare the template or Global Block export, or the single page's
      `_breakdance_data`, and tell me exactly what to import and in what order.
+   - Block theme: give me the page's block markup (content.raw). Flag any images that
+     will not resolve on the target, and every theme, plugin or ACF block the page
+     depends on that must be active there at a compatible version.
    Include: what to snapshot on the target first, and what to clear or regenerate
    afterwards (builder cache, page cache, and on Elementor, Regenerate CSS & Data).
+   Name the caching plugin in use and how to purge it. A REST API write does not always
+   trigger an automatic purge.
 
 7. REPORT in plain language: what you built, what it patterned from, what still needs a
    person, and anything you could not match and why.
