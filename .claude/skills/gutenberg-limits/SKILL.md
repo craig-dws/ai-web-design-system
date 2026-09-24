@@ -26,6 +26,33 @@ Check the rendered source of any page. A block theme site shows:
 
 If those are present, this skill applies and the other two do not.
 
+## Confirm what each URL actually is, before planning
+
+**A URL does not tell you what kind of thing it is.** On a block theme, an address
+that looks like a page may be:
+
+- a **page** or a **custom post type** entry, whose content is block markup you can
+  write through the REST API;
+- a **taxonomy archive**, the automatic listing page for a category, drawn by a
+  **template shared with every other term in that taxonomy**, with its copy held in
+  the term's description and in custom fields on the term;
+- a **template** or template part, shared across many URLs.
+
+Only the first is a simple content write. On one real build, a "hub page" listed
+as a page in the brief was a category archive: a shared template drew all four
+practice area hubs, and the heading, button, video and cover image were ACF fields
+on the category, which the REST connection could not reach. The plan had nowhere to
+put the new copy.
+
+So for every URL in scope, confirm its type through the REST API during the
+inventory, and record it in the plan. Where a URL is an archive, the options
+include a **template for that one term** (WordPress uses a template named for a
+specific term, such as `taxonomy-{taxonomy}-{term}`, ahead of the shared one, so
+the other hubs are untouched), editing the term's description and fields, or
+changing the URL structure. The last one breaks live URLs and is almost never
+right. Also check whether the term's ACF field group is exposed to the REST API
+before assuming it needs a wp-admin login.
+
 ## How a block theme stores content
 
 This is the part that makes block themes materially safer than either page
