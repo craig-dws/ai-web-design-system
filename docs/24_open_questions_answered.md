@@ -458,7 +458,7 @@ Documentation, planner, orchestrators, strategists, analysts, code archaeologist
 | Credential model | An admin toggle granting full PHP execution | Application Passwords, capability-gated per endpoint |
 | Token layer | Breakdance Global Settings | `theme.json`, compiled to `--wp--preset--*` custom properties |
 | Single-page transfer | No clean path | Copy the block markup; it is portable plain text |
-| Validation on write | None | Core validates block markup and flags a mismatch |
+| Validation | None | Not on write: the REST API accepts invalid markup. The editor flags a mismatch when the page is opened |
 
 The templates, template parts, navigation, synced patterns and global styles are all reachable at first-party `/wp/v2/` endpoints. That is the governed path Section B identified as the strategic direction, available here without waiting for mcp-adapter coverage of a builder.
 

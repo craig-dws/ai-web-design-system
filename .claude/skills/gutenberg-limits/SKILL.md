@@ -131,6 +131,16 @@ Three consequences:
 - **Pattern from an existing block instance** rather than writing markup from
   memory. The site's own saved markup is known-valid for the versions installed.
 
+**Validation happens in the editor, not on save.** The REST API accepts invalid
+block markup without complaint. Nothing flags it until someone opens the page in
+the editor, which is why that step is the check.
+
+**The editor check does not cover ACF blocks.** An ACF block's content is data in
+the block comment, rendered by a PHP template when the page loads, not saved HTML.
+A misspelled field name is unlikely to raise a validation warning; the field is
+more likely to render empty. For every ACF block, confirm on the rendered page that
+each field actually shows its content. Confirm this behaviour on the real site.
+
 ## The REST API is the first-party write path
 
 This is the block theme's real advantage, and it is the direct answer to the
