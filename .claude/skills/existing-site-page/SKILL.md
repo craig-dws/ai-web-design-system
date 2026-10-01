@@ -1,6 +1,6 @@
 ---
 name: existing-site-page
-description: Add a page to an existing client website that is already built, matching what the site already does. Use when the job is a new page on a live Elementor, Breakdance or WordPress block theme (Gutenberg, full site editing) site rather than a new build from a design. Covers cloning the site to a disposable local environment, taking an inventory of the site's own patterns, building by patterning an existing page, and transferring only the finished page back. Works with or without a design file.
+description: Add a page to an existing client website that is already built, matching what the site already does. Use when the job is a new page on a live Elementor, Breakdance, WPBakery or WordPress block theme (Gutenberg, full site editing) site rather than a new build from a design. Covers cloning the site to a disposable local environment, taking an inventory of the site's own patterns, building by patterning an existing page, and transferring only the finished page back. Works with or without a design file.
 ---
 
 # Add a page to an existing site
@@ -9,7 +9,7 @@ A different job from a new build. There is no design system to establish and no
 tokens to sync: **the site already has them, and the new page must match.** The
 measure of success is that a visitor cannot tell which page was added later.
 
-This applies to three kinds of existing site:
+This applies to four kinds of existing site:
 
 - **Elementor.** See `elementor-limits`.
 - **Breakdance 2.x** (no native MCP). See `breakdance-limits`. On Breakdance 3.0
@@ -17,17 +17,26 @@ This applies to three kinds of existing site:
   is for the reverse-engineering path.
 - **A WordPress block theme** (Gutenberg, full site editing). See
   `gutenberg-limits`.
+- **WPBakery** (formerly Visual Composer), usually bundled with an older
+  commercial theme. See `wpbakery-limits`.
 
 **Identify which one before anything else**, from the rendered source of any page.
 `elementor-` classes mean Elementor. `breakdance` or `bde-` classes mean
 Breakdance. `wp-block-` classes with `wp-block-template-part` wrappers mean a
-block theme. The three have different write paths and different risks, and the
-wrong assumption wastes the whole inventory.
+block theme. `vc_row` and `wpb_` classes, and a "Powered by WPBakery Page
+Builder" generator tag, mean WPBakery. The four have different write paths and
+different risks, and the wrong assumption wastes the whole inventory.
 
-**The block theme case is materially safer than the other two** and the steps
+**The block theme case is materially safer than the others** and the steps
 below say where it diverges. Layout is readable block markup, and WordPress core's
 own REST API is a first-party, permission-gated write path. There is no
 reverse-engineered blob and no third-party write vendor is required.
+
+**WPBakery shares most of that advantage.** Its layout is shortcodes, readable
+plain text in the ordinary page content, written through the same core REST API
+or WP-CLI, with no third-party write vendor. What it lacks is validation of any
+kind, plus it has a Design Options stylesheet that may not rebuild on an agent
+write. The steps below say where it diverges.
 
 ## The design source, when there is no design
 
@@ -80,10 +89,16 @@ bespoke section to fill the gap.
     with an Application Password. **Do not install a third-party write plugin on
     a block theme site.** It adds full PHP execution reach for no capability the
     core API does not already provide.
-- **Verify with one read-only call before any write.** On a block theme, read one
-  page with `?context=edit` and confirm you get `content.raw` back, not just
-  `content.rendered`. Rendered output has the block comments stripped and is not
-  enough to learn a block's attributes.
+  - **On WPBakery**, the same: the core REST API with an Application Password,
+    or WP-CLI where there is shell access. WP-CLI is preferred where available,
+    because it can also export the element registry. **No third-party write
+    plugin.** Inherited sites often have a security plugin that blocks the REST
+    API or Application Passwords, so check before planning around the REST path.
+- **Verify with one read-only call before any write.** On a block theme or
+  WPBakery, read one page with `?context=edit` (or `wp post get`) and confirm you
+  get the raw content back, not just `content.rendered`. Rendered output has the
+  block comments stripped, or the shortcodes already expanded, and is not enough
+  to learn the site's syntax.
 
 ### 3. Take the inventory (read-only)
 
@@ -106,6 +121,13 @@ Record, in the project, before building:
   block comment and is rendered by a PHP template, so it cannot be inferred from
   the rendered HTML. This step is not optional and is the most common thing
   missed.
+- **On WPBakery, the element registry exported from the installed copy**, split
+  into WPBakery's own, theme and add-on elements, plus the raw shortcodes of the
+  reference pages. **Never write WPBakery from a model's memory.** It blends a
+  decade of versions and knows nothing about the theme's elements; this has
+  already produced wrong-version output on a real job. Also note any retired
+  elements on the site, which must not be copied into new pages, and whether the
+  theme and add-ons are still maintained.
 - **One or two representative pages** of the type being added, read structurally,
   as the pattern to follow.
 
@@ -141,6 +163,12 @@ attribute schemas still need authenticated access.
   confirmed to resolve on the target, and **any theme, plugin or ACF block the
   page depends on**, which must be active on the target at a compatible version
   or the block will fail validation.
+- **WPBakery:** shortcodes are portable plain text, so read the raw content from
+  the source and write it to the target. Three things do not travel: **media**
+  (remap every attachment ID to the target's), **the Design Options CSS** (rebuild
+  it on the target, see `wpbakery-limits`), and **theme and add-on elements**,
+  which need the same theme, theme-functions plugin and add-ons active on the
+  target.
 - **Breakdance 2.x:** there is no equally clean single-page export. Move it via
   Breakdance's own template or Global Block export where that fits, or by copying
   the one new page's `_breakdance_data` postmeta across. Because the page is
@@ -163,6 +191,11 @@ attribute schemas still need authenticated access.
   correctly**, so a visual check will pass while the client has quietly lost the
   ability to edit that block. Open the editor and confirm there are no validation
   warnings anywhere on the page.
+- **On WPBakery nothing validates a shortcode on save**, so check three things:
+  the rendered page shows no visible `[vc_` text and its spacing matches its
+  siblings; the page opens in the WPBakery backend editor as elements, not as one
+  block of raw text; and the page's `vc_custom_` Design Options rules are present
+  in the rendered head.
 - Check it renders at each breakpoint and matches its sibling pages.
 - **Promotion to the live site is a human, backed-up action.** No agent writes to
   production.
@@ -186,3 +219,5 @@ attribute schemas still need authenticated access.
   a current commercial theme licence).
 - On a block theme, which caching plugin is active and how it purges after a REST
   API write. A REST write does not always trigger an automatic purge.
+- On WPBakery, whether an agent save rebuilds the Design Options CSS on this
+  version, proved with one test page before the first real page.

@@ -466,6 +466,32 @@ The templates, template parts, navigation, synced patterns and global styles are
 
 **Confidence: high on the storage model, the REST endpoints and the token layer**, all verified against a live block theme site on 16 September 2026. **Lower on any given theme's own blocks**, which are theme-specific by definition. ACF blocks in particular store their field data as JSON inside the block comment and render through a PHP template, so their schema must be read from an existing instance and can never be inferred from rendered HTML.
 
+## Section J: WPBakery (DECISION, 1 October 2026)
+
+### Are WPBakery sites in scope, and can an agent build and edit pages on one
+
+**Decision: yes, in scope as a fourth existing-site case, with no third-party write vendor, pending one write test per site.** An inherited client site running WPBakery 8.7.1, bundled with an abandoned commercial theme, brought this up. The operator chose to keep WPBakery at its installed version and to update WordPress core on staging. Breakdance was considered as a replacement and deferred: WPBakery can do the page work, and the real case for Breakdance on such a site is the dead theme, not page editing. The gap is closed by `wpbakery-limits` and by extending `existing-site-page` and its prompt to four builders.
+
+**This does not add a build target.** WPBakery is an inherited condition, handled like Elementor and block themes.
+
+**Why it is tractable.** Layout is shortcodes in `post_content`: readable plain text written through WordPress core's REST API or WP-CLI. That is the block theme's advantage (Section I), and the same reasoning rules out Novamira and Respira here.
+
+| | Block theme | WPBakery |
+|---|---|---|
+| Where layout lives | `post_content`, block markup | `post_content`, shortcodes |
+| Who can write it | WordPress core REST API | WordPress core REST API, or WP-CLI |
+| Validation | In the editor, when opened | None. A malformed shortcode renders broken or as visible text |
+| Generated styling | None | Design Options CSS in `_wpb_shortcodes_custom_css`, which may not rebuild on an agent write |
+| Token layer | `theme.json` | Effectively none: theme options plus per-element raw values |
+
+**The failure already seen: writing WPBakery from a model's memory.** A developer tried AI on this site without the repository or the research, and the output did not match the installed version. A model's memory blends a decade of WPBakery and Visual Composer versions and knows nothing of theme or add-on elements. The rule is therefore to read the vocabulary from the installed copy (the element registry plus existing pages' raw shortcodes) and to compose only from that.
+
+**What must be proved per site before the first real page:** that an agent save through the chosen path rebuilds the Design Options CSS, and that the page then opens in the WPBakery editor as elements. If the CSS does not rebuild, the fix is WPBakery's own rebuild, triggered through WP-CLI or by a person clicking Update once, never a hand-written stylesheet.
+
+**Version and security.** A bundled copy normally gets updates only through its theme, so an abandoned theme strands WPBakery at its installed version unless a direct licence is bought. 8.7.1 is affected by two published medium-severity issues that need a logged-in account (one fixed in 8.7.3, one affecting 8.7.4 and earlier). Keeping the version is the operator's call. The skill works on any version because it reads the vocabulary from whatever is installed.
+
+**Confidence: high on the storage model and the write path**, both standard WordPress behaviour, and on the site's element usage, read from all 37 rendered pages of the live site on 1 October 2026. **Unproven: the Design Options rebuild on an agent write, and the WPBakery class and method names for exporting the registry on 8.7.1.** Both are TODOs in the skill, to settle on staging.
+
 ## Decision status (17 July 2026)
 
 **Settled. Do not reopen without new evidence:**

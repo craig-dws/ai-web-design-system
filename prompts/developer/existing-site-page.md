@@ -2,9 +2,9 @@
 
 - **Who:** the developer.
 - **Tool:** Claude Code, in the client's project folder.
-- **When:** the client already has a website and wants a new page on it. Elementor,
-  Breakdance 2.x (no native MCP), or a WordPress block theme (Gutenberg, full site
-  editing).
+- **When:** the client already has a website and wants a new page on it, or an
+  existing page edited. Elementor, Breakdance 2.x (no native MCP), WPBakery, or a
+  WordPress block theme (Gutenberg, full site editing).
 - **Not for:** a new build from a design. Use `06_build_page.md` for that. On
   Breakdance 3.0 with the native first-party MCP, use the normal build path.
 
@@ -16,9 +16,10 @@
    the same builder version.
 2. **The layout-write capability bound for this project**, connected to the
    **clone only**. On Elementor or Breakdance 2.x that is a third-party plugin
-   under the docs/18 guardrails. **On a block theme it is WordPress core's own
-   REST API with an Application Password, and no third-party write plugin should
-   be installed at all.**
+   under the docs/18 guardrails. **On a block theme or WPBakery it is WordPress
+   core's own REST API with an Application Password (or WP-CLI on WPBakery, which
+   is preferred where there is shell access), and no third-party write plugin
+   should be installed at all.**
 3. On a LocalWP clone, Application Passwords need
    `define('WP_ENVIRONMENT_TYPE','local');` in `wp-config.php`, then a site restart.
 
@@ -30,8 +31,8 @@
 OBJECTIVE: Add one new page to a site that already exists, so that it matches the site's
 own patterns. Do not redesign the site and do not change its global settings.
 
-Apply the `existing-site-page` skill, plus `elementor-limits`, `breakdance-limits` or
-`gutenberg-limits` for whichever builder this site uses. If you are not certain which,
+Apply the `existing-site-page` skill, plus `elementor-limits`, `breakdance-limits`,
+`gutenberg-limits` or `wpbakery-limits` for whichever builder this site uses. If you are not certain which,
 check the rendered source of a page and tell me what you found before going further.
 
 WHAT I WILL GIVE YOU (ask for anything missing, do not guess):
@@ -66,6 +67,12 @@ DIRECTIVES:
      from an existing instance. ACF field data is JSON inside the block comment and is
      rendered by a PHP template, so you CANNOT infer it from the rendered HTML. Read
      content.raw with ?context=edit, not content.rendered.
+   - ON WPBAKERY, export the element registry FROM THE INSTALLED COPY (WPBakery's own,
+     theme and add-on elements, with their parameters), and read the raw shortcodes of
+     the reference pages. DO NOT WRITE WPBAKERY FROM MEMORY: an AI's memory blends a
+     decade of versions and knows nothing of the theme's elements. Any element or
+     parameter in neither read does not exist on this site. List any retired elements
+     the site uses, and do not copy them into the new page.
    - The structure of the reference page, read properly, as the pattern to follow.
    Tell me plainly what vocabulary the site gives you to work with.
 
@@ -85,12 +92,20 @@ DIRECTIVES:
    contains unexpected or invalid content" warning anywhere on the page. A block that
    has been converted to plain HTML STILL RENDERS CORRECTLY, so a visual check passes
    while the client has quietly lost the ability to edit it.
+   ON WPBAKERY nothing validates a shortcode on save. Confirm no visible `[vc_` text on
+   the rendered page, that the page opens in the WPBakery backend editor as elements
+   rather than raw text, and that its `vc_custom_` Design Options rules appear in the
+   rendered head. If they do not, the Design Options CSS did not rebuild: tell me, do
+   not hand-write it.
 
 6. PREPARE THE TRANSFER, then STOP for my approval. Do not touch the target site yourself.
    - Elementor: save as a Template and export the JSON. Tell me the import steps, and flag
      any images that will not resolve on the target and any Pro-only widgets used.
    - Breakdance: prepare the template or Global Block export, or the single page's
      `_breakdance_data`, and tell me exactly what to import and in what order.
+   - WPBakery: give me the page's raw shortcodes, with every image attachment ID that
+     must be remapped on the target, the theme and add-on elements it depends on, and
+     how the Design Options CSS will be rebuilt there.
    - Block theme: give me the page's block markup (content.raw). Flag any images that
      will not resolve on the target, and every theme, plugin or ACF block the page
      depends on that must be active there at a compatible version.
