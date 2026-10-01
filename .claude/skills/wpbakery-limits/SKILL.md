@@ -42,21 +42,25 @@ and uses elements the site has never had. It also knows nothing about the elemen
 the site's theme and add-ons register, which on an inherited site are often the
 ones that matter.
 
-**So the element vocabulary is read from the installed copy, every time, and the
-model's memory is not a source.** Two reads, both on the clone:
+**So the element vocabulary is read from the site, every time, and the model's
+memory is not a source.** Two reads, both on the clone:
 
-1. **The element registry.** WPBakery keeps a map of every element it knows
-   (registered with `vc_map` or `vc_lean_map`) and every parameter each one
-   accepts. That map includes the theme's and every add-on's elements. Export it
-   from the installed version, for example through WP-CLI with `wp eval` against
-   WPBakery's `WPBMap` class. **Confirm the class and method names in the installed
-   plugin source before relying on them**, and note that lean-mapped elements may
-   only load on demand. The fallback is to search the installed plugin, the theme,
-   any theme-functions plugin and every add-on for their `vc_map` and
-   `vc_lean_map` calls.
-2. **Existing pages as stored.** Read the raw `post_content` of two or three
-   representative pages. This is the known-good syntax for this exact version,
-   including how this site encodes the awkward parameters.
+1. **Existing pages as stored: the primary vocabulary.** Read the raw
+   `post_content` of every page, not only the reference page. Together they show
+   every element the site actually uses, in this version's exact syntax, including
+   how this site encodes the awkward parameters. Under the inventory rule, a page
+   is composed only from these.
+2. **The element registry, for anything beyond that.** WPBakery keeps a map of
+   every element it knows (registered with `vc_map` or `vc_lean_map`) and every
+   parameter each one accepts, including the theme's and every add-on's elements.
+   It is needed only when a page needs an element no existing page uses, which is
+   a stop-and-ask anyway. Export it from the installed version, for example
+   through WP-CLI with `wp eval` against WPBakery's `WPBMap` class. **Confirm the
+   class and method names in the installed plugin source before relying on them**,
+   and note that lean-mapped elements may only load on demand. Alternatives are
+   searching the installed plugin, theme, theme-functions plugin and add-ons for
+   their `vc_map` and `vc_lean_map` calls, or reading the map the backend editor
+   loads for a logged-in browser *(confirm)*.
 
 An element or parameter that appears in neither read does not exist on this site.
 Do not use it.
