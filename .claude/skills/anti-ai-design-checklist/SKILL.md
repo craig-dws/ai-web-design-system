@@ -124,7 +124,7 @@ Headings always descend in size from first to last. Primary content always sits 
 **Design principle:** Unexpected hierarchy creates memorable moments and guides attention in non-linear ways.
 
 **Key techniques:**
-- Invert the visual weight: a very large statement line as the anchor of a section, with the supporting copy deliberately small beneath it. Never an eyebrow label above the heading; a wordless accent rule is the most a section gets
+- Invert the visual weight: a very large statement line as the anchor of a section, with the supporting copy deliberately small beneath it. An eyebrow label above the heading only where the content file supplies one, and sparingly
 - De-emphasise the call to action: a small, understated control instead of a bold button, with prominence coming from position and colour
 - Let a large body statement act as the hero element, with a small heading above it
 - Establish prominence through colour and position, not only through type size
@@ -268,7 +268,7 @@ Use this checklist at the creative-quality gate.
 - [ ] **Semantic structure:** correct heading order and accessible markup
 - [ ] **Accessibility:** WCAG 2.2 AA contrast verified by a human
 - [ ] **No generic stock:** no generic stock photos of smiling teams or abstract backgrounds
-- [ ] **No eyebrow labels:** no small label above any heading, nothing above the H1. A wordless accent rule is allowed. The heading and its first line do the signposting. *(ZilvaEdge rule, 2026-10-19.)*
+- [ ] **Eyebrows sparingly, from content only:** every small label above a heading has its words in the approved content file (an `**Eyebrow.**` line); two or three on a long page at most, none invented in the frame, none above the H1, none repeated. *(ZilvaEdge rule, 2026-10-19.)*
 - [ ] **No reader-prompt card headings:** no card or button headed by a short question put to the reader ("Ready to act?"); a card is headed by what the reader does or gets there. *(ZilvaEdge rule, 2026-10-19.)*
 
 ### Pass threshold
