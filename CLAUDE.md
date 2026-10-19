@@ -110,6 +110,7 @@ Gates in full: `docs/12`. The most important and most-skipped gate is **approvin
 9. No vendor tool name hardcoded in a skill; call the capability.
 10. No automatic content sync that can overwrite local work.
 11. No new script in ZilvaEdge without the operator's approval; extend an existing one with a flag first. Exception, 2026-08-19: where an approved plan names the new file, create it. The plan naming it is the approval, and reuse-by-default otherwise drives an agent to edit a live collector rather than add a new one.
+13. No eyebrow labels. No small uppercase label above a heading, in a design or a build, even as a hierarchy inversion. The only words on a page are the approved content. Added 2026-10-19 after Skills Beyond shipped four that nobody had reviewed; the anti-AI checklist now checks for their absence.
 12. No class without a scope prefix, and no prefix that lies. `sw-` sitewide, `gb-` global block, `wg-` widget, `pg-` page only, `sc-` section only. Widening a class's reach is a rename (`docs/28`).
 
 ## House style

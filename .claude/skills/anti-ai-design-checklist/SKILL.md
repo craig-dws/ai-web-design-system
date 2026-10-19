@@ -124,7 +124,7 @@ Headings always descend in size from first to last. Primary content always sits 
 **Design principle:** Unexpected hierarchy creates memorable moments and guides attention in non-linear ways.
 
 **Key techniques:**
-- Invert the visual weight: a small eyebrow label above a very large statement line, where the statement is the true anchor
+- Invert the visual weight: a very large statement line as the anchor of a section, with the supporting copy deliberately small beneath it. Never an eyebrow label above the heading; see the post-implementation check
 - De-emphasise the call to action: a small, understated control instead of a bold button, with prominence coming from position and colour
 - Let a large body statement act as the hero element, with a small heading above it
 - Establish prominence through colour and position, not only through type size
@@ -268,6 +268,7 @@ Use this checklist at the creative-quality gate.
 - [ ] **Semantic structure:** correct heading order and accessible markup
 - [ ] **Accessibility:** WCAG 2.2 AA contrast verified by a human
 - [ ] **No generic stock:** no generic stock photos of smiling teams or abstract backgrounds
+- [ ] **No eyebrow labels:** no small uppercase label above any heading. The only words on the page are the approved content. *(ZilvaEdge rule, 2026-10-19: the label is drawn in, never reviewed, and reads as a template tell.)*
 
 ### Pass threshold
 
