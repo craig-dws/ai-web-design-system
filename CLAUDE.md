@@ -110,7 +110,7 @@ Gates in full: `docs/12`. The most important and most-skipped gate is **approvin
 9. No vendor tool name hardcoded in a skill; call the capability.
 10. No automatic content sync that can overwrite local work.
 11. No new script in ZilvaEdge without the operator's approval; extend an existing one with a flag first. Exception, 2026-08-19: where an approved plan names the new file, create it. The plan naming it is the approval, and reuse-by-default otherwise drives an agent to edit a live collector rather than add a new one.
-13. No invented eyebrow labels. A small label above a section heading carries the words the approved content file supplies for it (an `**Eyebrow.**` line) or does not exist. Never above the H1, never repeated on a page, never a claim. Added 2026-10-19 after Skills Beyond shipped four that nobody had reviewed; the anti-AI checklist checks each one back to the content.
+13. No eyebrow labels. No small label above any heading, nothing above the H1; a wordless accent rule is allowed. The heading and its first line do the signposting. Added 2026-10-19 after Skills Beyond shipped four that nobody had reviewed. BULCS keeps the eight already in its home design, by the operator's decision, and is the last.
 12. No class without a scope prefix, and no prefix that lies. `sw-` sitewide, `gb-` global block, `wg-` widget, `pg-` page only, `sc-` section only. Widening a class's reach is a rename (`docs/28`).
 
 ## House style
