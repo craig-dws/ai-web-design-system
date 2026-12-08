@@ -28,6 +28,8 @@ change a standard there, this is the per-page tick-list.
 - Buttons change background or text colour on hover, per the button's styling.
 - Dropdown items have a hover treatment, and an arrow or icon in front where the design shows it.
 - Links have a distinct hover **and** a visible keyboard focus state (WCAG 2.2 AA).
+- **Every link to a PDF opens in a new tab** (`target="_blank" rel="noopener"`) and its text or
+  label says "PDF, opens in a new tab". Page links stay in the same tab.
 - Every state comes from a token, and **link hover is distinct from the brand colour**
   (Breakdance derives it from brand otherwise and it loses its distinction).
 - **Reveals and toggles work on touch.** Any hover/focus-driven reveal (dropdowns, expanding panels)

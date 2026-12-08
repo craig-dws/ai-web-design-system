@@ -69,6 +69,14 @@ still-moving layout wastes work.
   treatment and an arrow/icon; links have a distinct hover and a visible focus state.
 - All states from tokens; **link hover distinct from the brand colour**.
 
+## Links to PDFs and other documents
+- **A link to a PDF always opens in a new tab**: `target="_blank" rel="noopener"`. Applies to both
+  build targets and to every link to a `.pdf`, whether in body copy, a button, a card or a download
+  list. Agency rule (Craig, 8 December 2026).
+- **Say so in the link.** Visible text or an accessible label names the file type and the new tab,
+  for example "Annual report (PDF, opens in a new tab)", so nobody is surprised (WCAG 2.2 AA advice).
+- Ordinary page links still open in the same tab. The rule is for documents, not for every link.
+
 ## Responsive
 - Breakpoints from `get-breakpoints`; no invented `@media` queries.
 - Where the design is desktop-only, derive the responsive layer with standard collapse patterns and
