@@ -47,6 +47,8 @@ Project: [Codename]  |  Tester: [Name]  |  Date: [YYYY-MM-DD]  |  Environment: [
 - [ ] Unique page titles and meta descriptions
 - [ ] One H1 per page, logical heading order
 - [ ] Canonical tags correct
+- [ ] Staging: every page's source carries a robots `noindex` tag (missing is a launch blocker)
+- [ ] Launch, on the live site: `noindex` taken off by a person, live source checked, `robots.txt` does not block the site
 - [ ] robots and sitemap correct for launch
 - [ ] Open Graph and social preview set
 

@@ -18,7 +18,8 @@ DIRECTIVES: run these and consolidate the findings, worst first.
 2. seo-optimizer: titles, metas, headings, schema, alt text, crawler readiness.
 3. performance-tuner: Core Web Vitals, render-blocking, images, fonts.
 4. ai-readiness-auditor: robots, sitemap, structured data, whether content is readable to
-   AI crawlers. Distinguish a deliberate staging crawl guard from a real fault.
+   AI crawlers. Staging must carry `noindex` on every page: that is correct, not a fault,
+   and a staging page WITHOUT it is BLOCKING. Never recommend removing it on staging.
 5. Target A only, security-auditor and wp-security-auditor: dangerous PHP, exposed
    secrets, Application Passwords over plain HTTP, world-writable paths.
 6. Design fidelity: screenshot each page and diff it against its Figma frame at desktop,
