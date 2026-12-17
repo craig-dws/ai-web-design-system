@@ -66,6 +66,12 @@ change a standard there, this is the per-page tick-list.
   in `get-post-tree` that a multi-paragraph passage is a single element, since `html-to-page` otherwise
   splits `<p>` tags into separate elements; consolidate if it split (see limitations.md).
 - Structure is shallow and sensibly grouped, scannable by a person.
+- **Every component Breakdance has a dedicated element for is that element**, read from the element
+  tree (`get-post-tree`), not a cluster of Div and Text Link elements styled to look like one: the
+  header menu is a **Menu Builder**; sliders, tabs, accordions and popups are their own elements; forms
+  are the site's form tool, never a hand-written HTML form (`build-standards.md`, Use Breakdance's
+  dedicated element). Then click each submenu's **label**, not only its arrow, on desktop and at
+  mobile width: the submenu must open from either.
 
 ## Record
 - Page or component recorded in `build-log/`; database writes and uploads logged.

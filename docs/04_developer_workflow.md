@@ -48,7 +48,7 @@ Human must review: the extracted token set for completeness and sane naming befo
 ### Step 5: Build templates and pages with native elements
 
 1. **Build shared templates first**: header, footer, and any archive or single templates.
-2. **Build pages using native elements**: Section, Div, Columns, Post Loop Builder, and Global Blocks.
+2. **Build pages using native elements**: Section, Div, Columns, Post Loop Builder, and Global Blocks. Where Breakdance has a dedicated element for a component, use it, never a lookalike: Menu Builder for menus, its own elements for sliders, tabs and accordions, and the site's form tool for forms (`.claude/reference/build-standards.md`).
 3. Use Global Blocks for anything that repeats across pages so a single edit updates everywhere.
 4. Match the Figma responsive rules exactly at each breakpoint.
 5. Only reach for Element Studio when a native build genuinely cannot produce the element.
@@ -128,6 +128,7 @@ Complete before marking the build ready for launch.
 - [ ] Global Settings populated from tokens (UI or Pro-only import via differential merge)
 - [ ] Templates built: header, footer, and required archive or single templates
 - [ ] Pages built with native elements (Section, Div, Columns, Post Loop, Global Blocks)
+- [ ] Menus, sliders, tabs, accordions and forms use Breakdance's dedicated element (Menu Builder for menus), not hand-built lookalikes
 - [ ] Element Studio used only where a native build is genuinely impossible
 - [ ] Repeating regions built as Global Blocks
 - [ ] Content structured so Client Mode edits stay within text, images, and links
