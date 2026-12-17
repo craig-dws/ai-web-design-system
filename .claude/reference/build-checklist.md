@@ -73,6 +73,23 @@ change a standard there, this is the per-page tick-list.
   dedicated element). Then click each submenu's **label**, not only its arrow, on desktop and at
   mobile width: the submenu must open from either.
 
+## Breakdance build rules (`build-standards.md`, Building in Breakdance)
+- **No Code Block or HTML Code element**, except the recorded exceptions: a Gravity Forms form in
+  the Shortcode element, an image placeholder, an embed the embed element could not show.
+- **Every responsive value is on a registered breakpoint**, held on a class or an element's own
+  control. No CSS in an element's own Custom CSS box unless it is a developer's hand fix logged in
+  `build-log/`.
+- **Native controls used** wherever the element has one, before any CSS.
+- **No new colour, type or spacing value**, and no invented layout where an existing structure fits.
+- **The media library was checked first** for each image slot; placeholders only where nothing fitted.
+
+## Checks this batch
+- **Visual check done through the Chrome DevTools connection.** If it was not connected, the build
+  stopped until it was; no other browser was used.
+- **Editor check done this batch** in the logged-in Chrome window through Claude in Chrome: every page
+  and template built opens in the Breakdance editor with no error. Look only, nothing saved. If Claude
+  in Chrome was not connected, the developer did it.
+
 ## Record
 - Page or component recorded in `build-log/`; database writes and uploads logged.
 - **Deferred passes recorded, not failed** (`deferred-passes.md`): placeholder images, internal links
